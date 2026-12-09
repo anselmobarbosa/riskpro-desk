@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskPro Desk — Portal de Gestão para Mesa Proprietária (Day Trade)</title>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            desk: {
+              bg: '#0B1120',
+              card: '#111827',
+              elevated: '#1E293B',
+              border: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B1120; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="bg-[#0B1120] text-slate-100 font-sans antialiased min-h-screen flex flex-col lg:flex-row selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ==================== SIDEBAR DESKTOP ==================== -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#111827] border-r border-slate-800 z-30">
+    <!-- Logo -->
+    <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+        <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">RiskPro <span class="text-emerald-400">Desk</span></h1>
+        <p class="text-[11px] text-slate-400">Mesa Proprietária • Day Trade</p>
+      </div>
+    </div>
+
+    <!-- Resumo Rápido na Sidebar -->
+    <div class="p-4 border-b border-slate-800/80 bg-[#0B1120]/50 space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Saldo Total</span>
+        <span id="sideSaldo" class="font-bold text-white tabular-nums">R$ 10.800,00</span>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Colchão Bruto</span>
+        <span id="sideColchao" class="font-bold text-emerald-400 tabular-nums">+R$ 800,00</span>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Líquido no Bolso</span>
+        <span id="sideLiquido" class="font-bold text-sky-400 tabular-nums">R$ 608,00</span>
+      </div>
+      <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-800/80">
+        <span class="text-slate-400">Gestão Ativa</span>
+        <span id="sidePerfil" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Conservadora</span>
+      </div>
+    </div>
+
+    <!-- Menu Lateral -->
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Navegação Principal">
+      <button onclick="switchTab('mesa')" id="nav-desk-mesa" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+        <i data-lucide="building-2" class="w-4 h-4"></i>
+        <span>Mesa Proprietária</span>
+      </button>
+      <button onclick="switchTab('calculadora')" id="nav-desk-calculadora" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+        <i data-lucide="calculator" class="w-4 h-4"></i>
+        <span>Calculadora WIN/WDO</span>
+      </button>
+      <button onclick="switchTab('painel')" id="nav-desk-painel" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Painel Geral</span>
+      </button>
+      <button onclick="switchTab('diario')" id="nav-desk-diario" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>Diário de Trades</span>
+      </button>
+      <button onclick="switchTab('config')" id="nav-desk-config" class="nav-desk-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>Configurações & Regras</span>
+      </button>
+    </nav>
+
+    <!-- Rodapé Sidebar -->
+    <div class="p-4 border-t border-slate-800 text-[11px] text-slate-500 space-y-2">
+      <div class="flex items-center gap-1.5 text-emerald-400/90">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Salvamento automático ativo</span>
+      </div>
+      <button onclick="openResetModal()" class="w-full py-2 px-3 rounded-lg bg-[#1E293B] hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors flex items-center justify-center gap-1.5">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        Resetar Dados Iniciais
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== HEADER COMPACTO MOBILE ==================== -->
+  <header class="lg:hidden sticky top-0 z-30 bg-[#111827]/95 backdrop-blur-md border-b border-slate-800">
+    <div class="px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold text-white leading-tight">RiskPro <span class="text-emerald-400">Desk</span></h1>
+          <p class="text-[11px] text-slate-400">Repasse 95% • Pós-IR</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Líquido no Bolso</span>
+        <span id="mobLiquido" class="text-xs font-extrabold text-emerald-400 tabular-nums">R$ 608,00</span>
+        <span id="mobColchao" class="text-[11px] text-slate-400 tabular-nums ml-1">(Colchão R$ 800)</span>
+      </div>
+    </div>
+    <!-- Abas Mobile -->
+    <nav class="flex items-center gap-1 px-3 pb-2.5 overflow-x-auto" aria-label="Navegação Mobile">
+      <button onclick="switchTab('mesa')" id="nav-mob-mesa" class="nav-mob-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Mesa Prop.</button>
+      <button onclick="switchTab('calculadora')" id="nav-mob-calculadora" class="nav-mob-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Calc. WIN/WDO</button>
+      <button onclick="switchTab('painel')" id="nav-mob-painel" class="nav-mob-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Painel</button>
+      <button onclick="switchTab('diario')" id="nav-mob-diario" class="nav-mob-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Diário</button>
+      <button onclick="switchTab('config')" id="nav-mob-config" class="nav-mob-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Config & Regras</button>
+    </nav>
+  </header>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="flex-1 lg:pl-64 min-w-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- =================================================================== -->
+      <!-- ABA 1: MESA PROPRIETÁRIA (PRINCIPAL)                                -->
+      <!-- =================================================================== -->
+      <section id="tab-mesa" class="space-y-6">
+
+        <!-- Cabeçalho Real da Conta Patrocinada -->
+        <div class="bg-gradient-to-r from-[#111827] via-[#1E293B] to-[#111827] border border-slate-700/80 rounded-2xl p-5">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i> Conta Patrocinada Ativa
+              </span>
+              <h2 class="text-xl font-extrabold text-white mt-2">Mesa Proprietária — Repasse 95% & Gestão Emocional</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Acompanhe seu lucro líquido real já descontando a parte da mesa e o Imposto de Renda.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 shrink-0">
+              <div class="bg-[#0B1120]/80 border border-slate-800 rounded-xl p-3">
+                <span class="text-[10px] uppercase text-slate-400 block">Margem Mesa</span>
+                <span id="mesaHeaderMargem" class="text-sm font-bold text-white tabular-nums">R$ 10.000,00</span>
+              </div>
+              <div class="bg-[#0B1120]/80 border border-slate-800 rounded-xl p-3">
+                <span class="text-[10px] uppercase text-slate-400 block">Limite Diário</span>
+                <span id="mesaHeaderLimite" class="text-sm font-bold text-rose-400 tabular-nums">R$ 4.000,00</span>
+              </div>
+              <div class="bg-[#0B1120]/80 border border-emerald-500/30 rounded-xl p-3">
+                <span class="text-[10px] uppercase text-emerald-300 block">Colchão Atual</span>
+                <span id="mesaHeaderColchao" class="text-sm font-bold text-emerald-400 tabular-nums">R$ 800,00</span>
+              </div>
+              <div class="bg-[#0B1120]/80 border border-sky-500/30 rounded-xl p-3">
+                <span class="text-[10px] uppercase text-sky-300 block">Repasse Mesa</span>
+                <span id="mesaHeaderPayoutPct" class="text-sm font-bold text-sky-400 tabular-nums">95%</span>
+              </div>
+              <div class="bg-[#0B1120]/80 border border-amber-500/30 rounded-xl p-3 col-span-2 sm:col-span-1">
+                <span class="text-[10px] uppercase text-amber-300 block">Alíquota IR</span>
+                <span id="mesaHeaderIrPct" class="text-sm font-bold text-amber-400 tabular-nums">20%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD DESTAQUE: EXTRATO DE REPASSE & IMPOSTO DE RENDA (LÍQUIDO NO BOLSO) -->
+        <div class="bg-[#111827] border border-emerald-500/35 rounded-2xl p-5 shadow-lg shadow-emerald-950/20 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <i data-lucide="receipt" class="w-4 h-4"></i> Extrato de Repasse & Imposto de Renda
+              </span>
+              <h3 class="text-lg font-extrabold text-white mt-0.5">Quanto cai Líquido no seu Bolso</h3>
+            </div>
+
+            <!-- Controles Rápidos de IR e Modo -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-2.5">
+              <div class="flex items-center gap-1 bg-[#0B1120] p-1 rounded-xl border border-slate-800">
+                <button onclick="setQuickIR(20)" id="ir-btn-20" class="ir-quick-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all">20% Day Trade</button>
+                <button onclick="setQuickIR(15)" id="ir-btn-15" class="ir-quick-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all">15% Swing</button>
+                <button onclick="setQuickIR(6)" id="ir-btn-6" class="ir-quick-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all">6% PJ</button>
+                <button onclick="setQuickIR(0)" id="ir-btn-0" class="ir-quick-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all">0% Isento</button>
+              </div>
+              <select id="quickModoIR" onchange="onQuickIRModeChange()" class="bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500">
+                <option value="sobre_repasse">IR sobre o Repasse do Trader (Padrão)</option>
+                <option value="antes_repasse">IR antes do Repasse (sobre lucro total)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cascata do Extrato Atual + Projeção Mensal -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Cascata 5 Passos (Colchão Atual) -->
+            <div class="xl:col-span-7 space-y-2.5 tabular-nums">
+              <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+                <span class="font-semibold uppercase tracking-wider">Apuração sobre o Colchão Atual</span>
+                <span id="extratoEfetivoBadge" class="text-[11px] font-bold text-emerald-400">76,0% líquido efetivo</span>
+              </div>
+
+              <div id="extratoCascata" class="space-y-2">
+                <!-- Renderizado dinamicamente via JS -->
+              </div>
+            </div>
+
+            <!-- Projeção Diária e Mensal Pós-IR -->
+            <div class="xl:col-span-5 bg-[#0B1120] border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 tabular-nums">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400 block">Projeção na Meta Diária</span>
+                <p id="projSubtitulo" class="text-xs text-slate-400 mt-0.5">Base: 20 dias úteis × R$ 400,00/dia</p>
+
+                <div class="mt-3 space-y-2 text-xs">
+                  <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-400">Meta Diária Bruta:</span>
+                    <span id="projDiaBruto" class="font-bold text-white">R$ 400,00</span>
+                  </div>
+                  <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-400">Meta Diária Líquida no Bolso:</span>
+                    <span id="projDiaLiquido" class="font-extrabold text-emerald-400">R$ 304,00</span>
+                  </div>
+                  <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+                    <span class="text-slate-400">Projeção Mensal Bruta:</span>
+                    <span id="projMesBruto" class="font-bold text-white">R$ 8.000,00</span>
+                  </div>
+                  <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+                    <span id="projMesRepasseLbl" class="text-slate-400">Repasse Bruto (95%):</span>
+                    <span id="projMesRepasse" class="font-semibold text-sky-400">R$ 7.600,00</span>
+                  </div>
+                  <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+                    <span id="projMesIrLbl" class="text-slate-400">Imposto de Renda (20%):</span>
+                    <span id="projMesIr" class="font-semibold text-rose-400">-R$ 1.520,00</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Projeção Mensal Líquida</span>
+                  <span class="text-[11px] text-slate-400">Livre no bolso pós-IR</span>
+                </div>
+                <span id="projMesLiquido" class="text-xl sm:text-2xl font-extrabold text-emerald-400">R$ 6.080,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparativo Interativo das 3 Gestões de Risco -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+          <!-- CARD A: CONSERVADORA -->
+          <div id="card-perfil-conservadora" class="bg-[#111827] border-2 border-emerald-500 rounded-2xl p-5 flex flex-col justify-between gap-4 relative shadow-lg transition-all">
+            <div class="space-y-4">
+              <div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500 text-[#0B1120]">
+                  ★ RECOMENDADA PELO TRADER
+                </span>
+                <h3 class="text-lg font-extrabold text-white mt-2.5">Gestão Conservadora</h3>
+                <p class="text-xs text-slate-400">Máxima proteção emocional para blindar seu colchão.</p>
+              </div>
+
+              <div class="space-y-2 text-xs bg-[#0B1120]/70 border border-slate-800 rounded-xl p-3.5 tabular-nums">
+                <div class="flex justify-between"><span class="text-slate-400">Stop Diário:</span><span class="font-bold text-rose-400">R$ 200,00 (2% margem)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Meta Diária / Payoff:</span><span class="font-bold text-white">R$ 400,00 (1 : 2,00)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Fôlego até Limite Mesa:</span><span class="font-bold text-sky-400">20 dias seguidos de loss</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Impacto no Colchão (R$ 800):</span><span class="font-bold text-emerald-400">25% por dia de stop</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-semibold">Índice de Conforto Emocional</span>
+                  <span class="font-extrabold text-emerald-400 tabular-nums">95 / 100</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#0B1120] rounded-full overflow-hidden border border-slate-800">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 95%"></div>
+                </div>
+              </div>
+
+              <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block mb-1">Visão de Trader Experiente</span>
+                <p class="text-xs text-slate-200 leading-relaxed">
+                  É a gestão mais eficaz para sua fase atual. Protege seu colchão de R$ 800 sem gerar ansiedade: <strong>1 dia de meta (R$ 400) paga 2 dias de stop</strong>.
+                </p>
+              </div>
+            </div>
+
+            <button onclick="activateProfile('conservadora')" id="btn-perfil-conservadora" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+              Ativar esta Gestão
+            </button>
+          </div>
+
+          <!-- CARD B: MODERADA -->
+          <div id="card-perfil-moderada" class="bg-[#111827] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all">
+            <div class="space-y-4">
+              <div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  EQUILIBRADA — EXIGE DISCIPLINA
+                </span>
+                <h3 class="text-lg font-extrabold text-white mt-2.5">Gestão Moderada</h3>
+                <p class="text-xs text-slate-400">Mais folga para stops técnicos em dias voláteis.</p>
+              </div>
+
+              <div class="space-y-2 text-xs bg-[#0B1120]/70 border border-slate-800 rounded-xl p-3.5 tabular-nums">
+                <div class="flex justify-between"><span class="text-slate-400">Stop Diário:</span><span class="font-bold text-rose-400">R$ 300,00 (3% margem)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Meta Diária / Payoff:</span><span class="font-bold text-white">R$ 400,00 (1 : 1,33)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Fôlego até Limite Mesa:</span><span class="font-bold text-sky-400">13 dias seguidos de loss</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Impacto no Colchão (R$ 800):</span><span class="font-bold text-amber-400">37,5% por dia de stop</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-semibold">Índice de Conforto Emocional</span>
+                  <span class="font-extrabold text-amber-400 tabular-nums">75 / 100</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#0B1120] rounded-full overflow-hidden border border-slate-800">
+                  <div class="h-full bg-amber-500 rounded-full" style="width: 75%"></div>
+                </div>
+              </div>
+
+              <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 block mb-1">Visão de Trader Experiente</span>
+                <p class="text-xs text-slate-200 leading-relaxed">
+                  Boa opção após ultrapassar R$ 1.500 de colchão. Com R$ 800 atuais, <strong>2 stops seguidos (-R$ 600)</strong> consomem 75% do seu lucro acumulado.
+                </p>
+              </div>
+            </div>
+
+            <button onclick="activateProfile('moderada')" id="btn-perfil-moderada" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+              Ativar esta Gestão
+            </button>
+          </div>
+
+          <!-- CARD C: ARROJADA -->
+          <div id="card-perfil-arrojada" class="bg-[#111827] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all">
+            <div class="space-y-4">
+              <div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                  ALERTA EMOCIONAL — RISCO 1:1
+                </span>
+                <h3 class="text-lg font-extrabold text-white mt-2.5">Gestão Arrojada</h3>
+                <p class="text-xs text-slate-400">Relação 1:1 exige alta taxa de acerto e sangue frio.</p>
+              </div>
+
+              <div class="space-y-2 text-xs bg-[#0B1120]/70 border border-slate-800 rounded-xl p-3.5 tabular-nums">
+                <div class="flex justify-between"><span class="text-slate-400">Stop Diário:</span><span class="font-bold text-rose-400">R$ 400,00 (4% margem)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Meta Diária / Payoff:</span><span class="font-bold text-white">R$ 400,00 (1 : 1,00)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Fôlego até Limite Mesa:</span><span class="font-bold text-sky-400">10 dias seguidos de loss</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Impacto no Colchão (R$ 800):</span><span class="font-bold text-rose-400">50% em 1 único dia</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-semibold">Índice de Conforto Emocional</span>
+                  <span class="font-extrabold text-rose-400 tabular-nums">50 / 100</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#0B1120] rounded-full overflow-hidden border border-slate-800">
+                  <div class="h-full bg-rose-500 rounded-full" style="width: 50%"></div>
+                </div>
+              </div>
+
+              <div class="bg-rose-500/10 border border-rose-500/25 rounded-xl p-3.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-rose-300 block mb-1">Visão de Trader Experiente</span>
+                <p class="text-xs text-slate-200 leading-relaxed">
+                  Metade do colchão em risco por dia gera desconforto e gatilhos de vingança. Recomendada apenas quando o colchão superar R$ 3.000.
+                </p>
+              </div>
+            </div>
+
+            <button onclick="activateProfile('arrojada')" id="btn-perfil-arrojada" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+              Ativar esta Gestão
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulador de Impacto Emocional -->
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="activity" class="w-5 h-5 text-amber-400"></i>
+                Simulador de Impacto Emocional & Sobrevivência
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Simule 1, 2 ou 3 dias seguidos de stop sobre o seu colchão atual:</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-[#0B1120] p-1 rounded-xl border border-slate-800 self-start">
+              <button onclick="setSimDays(1)" id="sim-btn-1" class="sim-day-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">1 Dia de Loss</button>
+              <button onclick="setSimDays(2)" id="sim-btn-2" class="sim-day-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">2 Dias Seguidos</button>
+              <button onclick="setSimDays(3)" id="sim-btn-3" class="sim-day-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">3 Dias Seguidos</button>
+            </div>
+          </div>
+
+          <div id="simGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Trilha de Evolução do Colchão (Níveis Pós-IR) -->
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="milestone" class="w-5 h-5 text-emerald-400"></i>
+              Trilha de Evolução do Colchão (Valores Líquidos Pós-IR)
+            </h3>
+            <span id="trilhaProgressoLbl" class="text-xs font-bold text-emerald-400 tabular-nums">10% até R$ 8.000,00</span>
+          </div>
+
+          <!-- Barra Geral da Trilha -->
+          <div class="w-full h-2.5 bg-[#0B1120] rounded-full overflow-hidden border border-slate-800">
+            <div id="trilhaBar" class="h-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-400 rounded-full transition-all duration-500" style="width: 10%"></div>
+          </div>
+
+          <div id="trilhaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 2: CALCULADORA DE CONTRATOS (WIN & WDO)                         -->
+      <!-- =================================================================== -->
+      <section id="tab-calculadora" class="hidden space-y-6">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="calculator" class="w-5 h-5 text-sky-400"></i>
+                Calculadora de Contratos — Mini Índice (WIN) & Mini Dólar (WDO)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Dimensione seus lotes respeitando seu risco e veja o lucro bruto e líquido pós-IR em cada alvo.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="calcModoRisco" class="block text-[11px] font-medium text-slate-400 mb-1">Origem do Risco</label>
+                <select id="calcModoRisco" onchange="updateCalculators()" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                  <option value="auto">Automático (Gestão Ativa)</option>
+                  <option value="custom">Risco Personalizado (R$)</option>
+                </select>
+              </div>
+              <div id="calcAutoWrap">
+                <label for="calcEntradasDia" class="block text-[11px] font-medium text-slate-400 mb-1">Entradas Planejadas/Dia</label>
+                <select id="calcEntradasDia" onchange="onCalcEntradasChange()" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                  <option value="1">1 entrada (100% Stop)</option>
+                  <option value="2">2 entradas (50% Stop)</option>
+                  <option value="3">3 entradas (33% Stop)</option>
+                  <option value="4">4 entradas (25% Stop)</option>
+                  <option value="5">5 entradas (20% Stop)</option>
+                  <option value="6">6 entradas (16% Stop)</option>
+                </select>
+              </div>
+              <div id="calcCustomWrap" class="hidden">
+                <label for="calcRiscoCustom" class="block text-[11px] font-medium text-slate-400 mb-1">Risco por Entrada (R$)</label>
+                <input type="number" step="5" min="10" id="calcRiscoCustom" value="100" oninput="updateCalculators()" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 tabular-nums" />
+              </div>
+              <div class="bg-[#0B1120] border border-amber-500/30 rounded-xl px-3.5 py-2 flex flex-col justify-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400">Risco p/ Trade Hoje</span>
+                <span id="calcRiscoDisplay" class="text-base font-extrabold text-amber-400 tabular-nums">R$ 50,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculadores WIN e WDO -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <!-- WIN -->
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-white">Mini Índice (WIN)</h3>
+                <p class="text-xs text-slate-400">R$ 0,20 por ponto por contrato</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 text-xs font-bold">B3 • Futuro</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="winStopPts" class="block text-xs font-medium text-slate-400 mb-1">Stop Técnico (Pontos)</label>
+                <input type="number" step="5" min="5" id="winStopPts" value="100" oninput="updateCalculators()" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white tabular-nums" />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button type="button" onclick="setWinStop(50)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">50</button>
+                  <button type="button" onclick="setWinStop(100)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">100</button>
+                  <button type="button" onclick="setWinStop(150)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">150</button>
+                  <button type="button" onclick="setWinStop(200)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">200</button>
+                  <button type="button" onclick="setWinStop(250)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">250</button>
+                </div>
+              </div>
+              <div>
+                <label for="winTaxa" class="block text-xs font-medium text-slate-400 mb-1">Taxa / Contrato (R$)</label>
+                <input type="number" step="0.05" min="0" id="winTaxa" value="0.50" oninput="updateCalculators()" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white tabular-nums" />
+                <p class="text-[11px] text-slate-500 mt-2">Custo estimado ida + volta</p>
+              </div>
+            </div>
+
+            <div class="bg-[#0B1120] border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Contratos Permitidos</span>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="winContratos" class="text-4xl font-extrabold text-emerald-400 tabular-nums">2</span>
+                    <span class="text-sm font-semibold text-slate-300">contratos</span>
+                  </div>
+                </div>
+                <div class="text-right space-y-1 text-xs tabular-nums">
+                  <div><span class="text-slate-400">Risco Stop:</span> <span id="winRiscoReal" class="font-bold text-rose-400">R$ 40,00</span></div>
+                  <div><span class="text-slate-400">Taxas Est.:</span> <span id="winTaxasTotal" class="font-semibold text-slate-300">R$ 1,00</span></div>
+                  <div><span class="text-slate-400">Risco Total:</span> <span id="winRiscoTotal" class="font-bold text-white">R$ 41,00</span></div>
+                </div>
+              </div>
+              <div id="winAlerta" class="hidden text-xs bg-rose-500/15 border border-rose-500/30 text-rose-300 rounded-lg p-2.5">
+                Stop técnico ultrapassa o risco permitido por trade — reduza o stop ou o nº de trades no dia.
+              </div>
+            </div>
+
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Grade de Alvos (Bruto e Líquido Pós-IR)</span>
+              <div id="winAlvos" class="grid grid-cols-2 sm:grid-cols-4 gap-2 tabular-nums"></div>
+            </div>
+          </div>
+
+          <!-- WDO -->
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-white">Mini Dólar (WDO)</h3>
+                <p class="text-xs text-slate-400">R$ 10,00 por ponto por contrato</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">B3 • Câmbio</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="wdoStopPts" class="block text-xs font-medium text-slate-400 mb-1">Stop Técnico (Pontos)</label>
+                <input type="number" step="0.5" min="0.5" id="wdoStopPts" value="5" oninput="updateCalculators()" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white tabular-nums" />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button type="button" onclick="setWdoStop(3)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">3</button>
+                  <button type="button" onclick="setWdoStop(5)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">5</button>
+                  <button type="button" onclick="setWdoStop(7)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">7</button>
+                  <button type="button" onclick="setWdoStop(10)" class="px-2 py-1 rounded-md bg-[#1E293B] hover:bg-slate-700 text-[11px] font-semibold text-slate-300">10</button>
+                </div>
+              </div>
+              <div>
+                <label for="wdoTaxa" class="block text-xs font-medium text-slate-400 mb-1">Taxa / Contrato (R$)</label>
+                <input type="number" step="0.10" min="0" id="wdoTaxa" value="2.20" oninput="updateCalculators()" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white tabular-nums" />
+                <p class="text-[11px] text-slate-500 mt-2">Custo estimado ida + volta</p>
+              </div>
+            </div>
+
+            <div class="bg-[#0B1120] border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Contratos Permitidos</span>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="wdoContratos" class="text-4xl font-extrabold text-emerald-400 tabular-nums">1</span>
+                    <span class="text-sm font-semibold text-slate-300">contratos</span>
+                  </div>
+                </div>
+                <div class="text-right space-y-1 text-xs tabular-nums">
+                  <div><span class="text-slate-400">Risco Stop:</span> <span id="wdoRiscoReal" class="font-bold text-rose-400">R$ 50,00</span></div>
+                  <div><span class="text-slate-400">Taxas Est.:</span> <span id="wdoTaxasTotal" class="font-semibold text-slate-300">R$ 2,20</span></div>
+                  <div><span class="text-slate-400">Risco Total:</span> <span id="wdoRiscoTotal" class="font-bold text-white">R$ 52,20</span></div>
+                </div>
+              </div>
+              <div id="wdoAlerta" class="hidden text-xs bg-rose-500/15 border border-rose-500/30 text-rose-300 rounded-lg p-2.5">
+                Stop técnico ultrapassa o risco permitido por trade — reduza o stop ou o nº de trades no dia.
+              </div>
+            </div>
+
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Grade de Alvos (Bruto e Líquido Pós-IR)</span>
+              <div id="wdoAlvos" class="grid grid-cols-2 sm:grid-cols-4 gap-2 tabular-nums"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabelas Rápidas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Tabela Rápida — Mini Índice (WIN)</h3>
+              <span class="text-xs text-slate-400">Alvo 2:1 (Líquido Pós-IR)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm tabular-nums">
+                <thead>
+                  <tr class="bg-[#0B1120] text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                    <th class="py-2.5 px-4">Stop (pts)</th>
+                    <th class="py-2.5 px-4 text-center">Contratos</th>
+                    <th class="py-2.5 px-4 text-right">Risco Real</th>
+                    <th class="py-2.5 px-4 text-right">Alvo 2:1 Líq.</th>
+                  </tr>
+                </thead>
+                <tbody id="refWinBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Tabela Rápida — Mini Dólar (WDO)</h3>
+              <span class="text-xs text-slate-400">Alvo 2:1 (Líquido Pós-IR)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm tabular-nums">
+                <thead>
+                  <tr class="bg-[#0B1120] text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                    <th class="py-2.5 px-4">Stop (pts)</th>
+                    <th class="py-2.5 px-4 text-center">Contratos</th>
+                    <th class="py-2.5 px-4 text-right">Risco Real</th>
+                    <th class="py-2.5 px-4 text-right">Alvo 2:1 Líq.</th>
+                  </tr>
+                </thead>
+                <tbody id="refWdoBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 3: PAINEL GERAL                                                 -->
+      <!-- =================================================================== -->
+      <section id="tab-painel" class="hidden space-y-6">
+        <!-- Banner de Status -->
+        <div id="statusBanner" class="rounded-2xl p-4 sm:p-5 border flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div id="statusIconWrap" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"></div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider opacity-80">Status Operacional Hoje</span>
+                <span id="statusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full">100% DA MÃO</span>
+              </div>
+              <h2 id="statusTitle" class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">OPERAÇÃO LIBERADA</h2>
+              <p id="statusSubtitle" class="text-xs sm:text-sm opacity-85 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+            <div class="bg-[#0B1120]/70 border border-slate-700 rounded-xl px-3 py-2">
+              <label for="quickPerfil" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Gestão Ativa</label>
+              <select id="quickPerfil" onchange="onQuickControlChange()" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer w-full">
+                <option value="conservadora" class="bg-[#111827]">Conservadora (★ Recomendada)</option>
+                <option value="moderada" class="bg-[#111827]">Moderada</option>
+                <option value="arrojada" class="bg-[#111827]">Arrojada</option>
+              </select>
+            </div>
+            <div class="bg-[#0B1120]/70 border border-slate-700 rounded-xl px-3 py-2">
+              <label for="quickModo" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">Ajuste de Capital</label>
+              <select id="quickModo" onchange="onQuickControlChange()" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer w-full">
+                <option value="dinamico" class="bg-[#111827]">Dinâmico (% do Saldo)</option>
+                <option value="fixo" class="bg-[#111827]">Fixo (Base R$ 10k)</option>
+                <option value="colchao" class="bg-[#111827]">Proteção de Colchão</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPIs do Dia -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 tabular-nums">
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Total da Conta</span>
+            <p id="kpiSaldo" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">R$ 10.800,00</p>
+            <p id="kpiSaldoSub" class="text-xs text-slate-400 mt-1.5"></p>
+          </div>
+          <div class="bg-[#111827] border border-rose-500/30 rounded-2xl p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-300">Stop Diário Hoje</span>
+            <p id="kpiStop" class="text-2xl sm:text-3xl font-extrabold text-rose-400 mt-2">R$ 200,00</p>
+            <p id="kpiStopSub" class="text-xs text-slate-400 mt-1.5"></p>
+          </div>
+          <div class="bg-[#111827] border border-emerald-500/30 rounded-2xl p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Meta Diária (Bruta / Líquida Pós-IR)</span>
+            <p id="kpiMeta" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">R$ 400,00</p>
+            <p id="kpiMetaSub" class="text-xs text-emerald-400 font-semibold mt-1.5">Líquido no bolso: R$ 304,00/dia</p>
+          </div>
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Risco Máximo por Trade</span>
+            <p id="kpiRiscoEntrada" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-2">R$ 50,00</p>
+            <p id="kpiRiscoEntradaSub" class="text-xs text-slate-400 mt-1.5"></p>
+          </div>
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Folga até Limite da Mesa</span>
+            <p id="kpiFolga" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-2">R$ 3.800,00</p>
+            <p id="kpiFolego" class="text-xs text-slate-400 mt-1.5"></p>
+          </div>
+          <div class="bg-[#111827] border border-sky-500/30 rounded-2xl p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-300">Colchão Líquido no Bolso</span>
+            <p id="kpiColchaoLiq" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-2">R$ 608,00</p>
+            <p id="kpiColchaoLiqSub" class="text-xs text-slate-400 mt-1.5">Já descontando 5% Mesa + 20% IR</p>
+          </div>
+        </div>
+
+        <!-- Indicadores Consolidados do Diário -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4">
+            <span class="text-[11px] uppercase text-slate-400 block">Resultado Líquido (Diário)</span>
+            <span id="statResDiario" class="text-lg font-extrabold text-white mt-1 block">R$ 0,00</span>
+          </div>
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4">
+            <span class="text-[11px] uppercase text-slate-400 block">Taxa de Acerto (Dias)</span>
+            <span id="statWinRate" class="text-lg font-extrabold text-emerald-400 mt-1 block">—</span>
+          </div>
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4">
+            <span class="text-[11px] uppercase text-slate-400 block">Profit Factor</span>
+            <span id="statPF" class="text-lg font-extrabold text-sky-400 mt-1 block">—</span>
+          </div>
+          <div class="bg-[#111827] border border-emerald-500/25 rounded-2xl p-4">
+            <span class="text-[11px] uppercase text-emerald-300 block">Projeção Mensal Pós-IR</span>
+            <span id="statProjMensal" class="text-lg font-extrabold text-emerald-400 mt-1 block">R$ 6.080,00</span>
+          </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white mb-1 flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+              Curva de Capital & Evolução do Colchão
+            </h3>
+            <p class="text-[11px] text-slate-400 mb-4">Linha tracejada indica a margem base de R$ 10.000,00</p>
+            <div class="relative h-64 w-full"><canvas id="chartCapital"></canvas></div>
+          </div>
+
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white mb-1 flex items-center gap-2">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-sky-400"></i>
+              Resultado Diário Líquido (R$)
+            </h3>
+            <p class="text-[11px] text-slate-400 mb-4">Verde: dias positivos • Vermelho: dias negativos</p>
+            <div class="relative h-64 w-full"><canvas id="chartDiario"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 4: DIÁRIO DE TRADES                                             -->
+      <!-- =================================================================== -->
+      <section id="tab-diario" class="hidden space-y-6">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i>
+              Registrar Pregão no Diário
+            </h2>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportCSV()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
+              </button>
+              <button onclick="openClearTradesModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-semibold border border-amber-500/30">
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Limpar Lançamentos
+              </button>
+              <button onclick="openResetModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold border border-rose-500/30">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Resetar Tudo
+              </button>
+            </div>
+          </div>
+
+          <form id="tradeForm" onsubmit="addTradeDay(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="inData" class="block text-xs font-medium text-slate-400 mb-1">Data</label>
+              <input type="date" id="inData" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="inAtivo" class="block text-xs font-medium text-slate-400 mb-1">Ativo</label>
+              <select id="inAtivo" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <option value="WIN">Mini Índice (WIN)</option>
+                <option value="WDO">Mini Dólar (WDO)</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div>
+              <label for="inBruto" class="block text-xs font-medium text-slate-400 mb-1">Resultado Bruto (R$)</label>
+              <input type="number" step="0.01" id="inBruto" placeholder="Ex: 420 ou -180" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="inTaxas" class="block text-xs font-medium text-slate-400 mb-1">Taxas / Custos (R$)</label>
+              <input type="number" step="0.01" min="0" id="inTaxas" value="15.00" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="inTrades" class="block text-xs font-medium text-slate-400 mb-1">Qtd. Trades</label>
+              <input type="number" min="1" max="50" id="inTrades" value="2" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="inEmocional" class="block text-xs font-medium text-slate-400 mb-1">Estado Emocional</label>
+              <select id="inEmocional" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <option value="Calmo">Calmo / Disciplinado</option>
+                <option value="Confiante">Confiante</option>
+                <option value="Ansioso">Ansioso</option>
+                <option value="Impulsivo">Impulsivo / Alerta</option>
+              </select>
+            </div>
+            <div>
+              <label for="inObs" class="block text-xs font-medium text-slate-400 mb-1">Observações</label>
+              <input type="text" id="inObs" placeholder="Ex: Segui o plano" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0B1120] font-extrabold text-sm transition-colors flex items-center justify-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Lançar Dia
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Histórico de Operações</h3>
+            <span id="diarioCount" class="text-xs text-slate-400">0 lançamentos</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm tabular-nums">
+              <thead>
+                <tr class="bg-[#0B1120] text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <th class="py-3 px-3">Data</th>
+                  <th class="py-3 px-3">Ativo</th>
+                  <th class="py-3 px-3 text-right">Saldo Ini.</th>
+                  <th class="py-3 px-3 text-right">Líquido</th>
+                  <th class="py-3 px-3 text-right">IR Est.</th>
+                  <th class="py-3 px-3 text-right">Saldo Final</th>
+                  <th class="py-3 px-3 text-center">Emocional</th>
+                  <th class="py-3 px-3 text-center">Status</th>
+                  <th class="py-3 px-3">Obs.</th>
+                  <th class="py-3 px-3 text-center">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="diarioTableBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ABA 5: CONFIGURAÇÕES & REGRAS                                       -->
+      <!-- =================================================================== -->
+      <section id="tab-config" class="hidden space-y-6">
+        <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="settings" class="w-5 h-5 text-sky-400"></i>
+              Parâmetros da Conta Patrocinada & Tributação
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Todos os valores são salvos automaticamente no navegador.</p>
+          </div>
+
+          <form id="configForm" onsubmit="saveConfig(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div>
+              <label for="cfgMargem" class="block text-xs font-medium text-slate-400 mb-1">Margem Inicial (R$)</label>
+              <input type="number" step="100" min="500" id="cfgMargem" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="cfgLimite" class="block text-xs font-medium text-slate-400 mb-1">Limite Diário Mesa (R$)</label>
+              <input type="number" step="100" min="100" id="cfgLimite" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="cfgColchaoIni" class="block text-xs font-medium text-slate-400 mb-1">Colchão Inicial (R$)</label>
+              <input type="number" step="10" id="cfgColchaoIni" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-emerald-400 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="cfgMeta" class="block text-xs font-medium text-slate-400 mb-1">Meta Diária (R$)</label>
+              <input type="number" step="10" min="50" id="cfgMeta" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="cfgPayout" class="block text-xs font-medium text-slate-400 mb-1">Repasse da Mesa (%)</label>
+              <input type="number" step="1" min="10" max="100" id="cfgPayout" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-sky-400 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="cfgIrPct" class="block text-xs font-medium text-slate-400 mb-1">Alíquota IR (%)</label>
+              <input type="number" step="0.5" min="0" max="50" id="cfgIrPct" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-amber-400 font-bold tabular-nums" />
+            </div>
+            <div class="lg:col-span-2">
+              <label for="cfgModoIR" class="block text-xs font-medium text-slate-400 mb-1">Modo de Cálculo do IR</label>
+              <select id="cfgModoIR" class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <option value="sobre_repasse">IR sobre o Repasse do Trader (Padrão)</option>
+                <option value="antes_repasse">IR antes do Repasse (sobre lucro total)</option>
+              </select>
+            </div>
+            <div>
+              <label for="cfgMaxTrades" class="block text-xs font-medium text-slate-400 mb-1">Máx. Trades / Dia</label>
+              <input type="number" min="1" max="10" id="cfgMaxTrades" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="cfgGatilho" class="block text-xs font-medium text-slate-400 mb-1">Gatilho Proteção (%)</label>
+              <input type="number" step="1" min="2" max="40" id="cfgGatilho" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div>
+              <label for="cfgDiasUteis" class="block text-xs font-medium text-slate-400 mb-1">Dias Úteis / Mês</label>
+              <input type="number" min="1" max="25" id="cfgDiasUteis" required class="w-full bg-[#0B1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white tabular-nums" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex items-end justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition-colors flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i> Salvar Configurações
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Checklist -->
+          <div class="lg:col-span-5 bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i>
+                Checklist Pré-Pregão
+              </h3>
+              <button onclick="resetChecklist()" class="text-[11px] text-slate-400 hover:text-white underline">Desmarcar tudo</button>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                <span>Progresso de prontidão</span>
+                <span id="checkProgressTxt" class="font-bold text-emerald-400">0/5</span>
+              </div>
+              <div class="w-full h-2 bg-[#0B1120] rounded-full overflow-hidden border border-slate-800">
+                <div id="checkProgressBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <div id="checklistWrap" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Regras de Ouro -->
+          <div class="lg:col-span-7 bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="shield" class="w-4 h-4 text-amber-400"></i>
+              Regras de Ouro da Mesa Proprietária
+            </h3>
+            <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+              <div class="bg-[#0B1120] border border-slate-800 rounded-xl p-3.5">
+                <strong class="text-emerald-400 block mb-0.5">1. Separe o Imposto de Renda a cada saque</strong>
+                No Day Trade B3 (20% sobre o lucro líquido), reserve o valor da DARF assim que receber o repasse de 95% da mesa.
+              </div>
+              <div class="bg-[#0B1120] border border-slate-800 rounded-xl p-3.5">
+                <strong class="text-sky-400 block mb-0.5">2. Trave o Stop Diário na Plataforma</strong>
+                Configure o bloqueio automático do Profit/MetaTrader exatamente no seu Stop Diário (ex: R$ 200,00), jamais nos R$ 4.000 da mesa.
+              </div>
+              <div class="bg-[#0B1120] border border-slate-800 rounded-xl p-3.5">
+                <strong class="text-amber-400 block mb-0.5">3. Bateu R$ 400 de Meta? Encerre o Dia</strong>
+                R$ 400 brutos já colocam R$ 304 líquidos no seu bolso. Devolver lucro por ganância é o maior inimigo da consistência.
+              </div>
+              <div class="bg-[#0B1120] border border-slate-800 rounded-xl p-3.5">
+                <strong class="text-rose-400 block mb-0.5">4. Proteja seu Colchão de R$ 800</strong>
+                Ele é seu escudo emocional. Mantenha a gestão Conservadora até consolidar a faixa acima de R$ 1.500.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal de Confirmação -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold text-white">Confirmar Ação</h3>
+          <p id="modalDesc" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-700 text-slate-200 text-xs font-semibold">Cancelar</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-[#1E293B] border border-slate-700 text-xs sm:text-sm font-semibold text-white shadow-xl">
+    <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Salvo!</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'riskpro_desk_prop_v3';
+
+    const DEFAULT_CONFIG = {
+      capitalMesa: 10000,
+      limiteMesa: 4000,
+      colchaoInicial: 800,
+      metaDiariaBase: 400,
+      payoutPct: 95,
+      irPct: 20,
+      modoIR: 'sobre_repasse', // sobre_repasse | antes_repasse
+      maxTradesDia: 4,
+      gatilhoProtecaoPct: 10,
+      diasUteisMes: 20,
+      perfilAtivo: 'conservadora',
+      modoAjuste: 'dinamico'
+    };
+
+    const CHECKLIST_ITEMS = [
+      'Bloqueio de perda diária configurado na plataforma no valor do Stop Diário.',
+      'Calendário econômico verificado (Payroll, CPI, Copom, Fed).',
+      'Estado emocional avaliado: tranquilo, descansado e sem pressa.',
+      'Lote (WIN/WDO) conferido na Calculadora antes da 1ª entrada.',
+      'Compromisso de fechar a plataforma ao bater a meta ou o stop.'
+    ];
+
+    const PROFILES = {
+      conservadora: { nome: 'Conservadora', stopBase: 200, rr: '1 : 2,00', conforto: 95 },
+      moderada:     { nome: 'Moderada',     stopBase: 300, rr: '1 : 1,33', conforto: 75 },
+      arrojada:     { nome: 'Arrojada',     stopBase: 400, rr: '1 : 1,00', conforto: 50 }
+    };
+
+    const TRILHA_MARCOS = [
+      { valor: 800,  label: 'Colchão Atual' },
+      { valor: 1500, label: 'Consolidação' },
+      { valor: 3000, label: 'Escala Segura' },
+      { valor: 5000, label: 'Mesa Blindada' },
+      { valor: 8000, label: 'Meta Mensal' }
+    ];
+
+    let state = {
+      config: { ...DEFAULT_CONFIG },
+      trades: [],
+      checklist: CHECKLIST_ITEMS.map(() => false)
+    };
+
+    let simDays = 1;
+    let chartCapital = null;
+    let chartDiario = null;
+
+    // -------------------------------------------------------------------------
+    // PERSISTÊNCIA & FORMATAÇÃO
+    // -------------------------------------------------------------------------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.config) {
+            state.config = { ...DEFAULT_CONFIG, ...parsed.config };
+            state.trades = Array.isArray(parsed.trades) ? parsed.trades : [];
+            state.checklist = Array.isArray(parsed.checklist) && parsed.checklist.length === CHECKLIST_ITEMS.length
+              ? parsed.checklist : CHECKLIST_ITEMS.map(() => false);
+          }
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+    }
+
+    function brl(v) {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
+    }
+
+    function dateBR(iso) {
+      if (!iso) return '-';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2500);
+    }
+
+    // -------------------------------------------------------------------------
+    // MOTOR DE CÁLCULO DE REPASSE & IR
+    // -------------------------------------------------------------------------
+    function calcPayoutIR(lucroBruto) {
+      const c = state.config;
+      const payoutRate = Math.max(0, Math.min(100, c.payoutPct)) / 100;
+      const mesaRate = 1 - payoutRate;
+      const irRate = Math.max(0, Math.min(100, c.irPct)) / 100;
+
+      if (lucroBruto <= 0) {
+        return { bruto: lucroBruto, parteMesa: 0, repasseBruto: 0, basePosIR: 0, irValor: 0, liquidoBolso: 0, pctEfetivo: payoutRate * (1 - irRate) * 100 };
+      }
+
+      if (c.modoIR === 'antes_repasse') {
+        const irValor = lucroBruto * irRate;
+        const basePosIR = lucroBruto - irValor;
+        const parteMesa = basePosIR * mesaRate;
+        const liquidoBolso = basePosIR * payoutRate;
+        return { bruto: lucroBruto, parteMesa, repasseBruto: basePosIR, basePosIR, irValor, liquidoBolso, pctEfetivo: payoutRate * (1 - irRate) * 100 };
+      } else {
+        // Padrão: IR sobre o Repasse do Trader
+        const parteMesa = lucroBruto * mesaRate;
+        const repasseBruto = lucroBruto * payoutRate;
+        const irValor = repasseBruto * irRate;
+        const liquidoBolso = repasseBruto - irValor;
+        return { bruto: lucroBruto, parteMesa, repasseBruto, basePosIR: repasseBruto, irValor, liquidoBolso, pctEfetivo: payoutRate * (1 - irRate) * 100 };
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // MOTOR PRINCIPAL DE MÉTRICAS
+    // -------------------------------------------------------------------------
+    function computeMetrics() {
+      const c = state.config;
+      const prof = PROFILES[c.perfilAtivo] || PROFILES.conservadora;
+      const sorted = [...state.trades].sort((a, b) => a.data.localeCompare(b.data));
+
+      let saldo = c.capitalMesa + c.colchaoInicial;
+      const limiteProtecao = c.capitalMesa * (1 - c.gatilhoProtecaoPct / 100);
+      const limiteBloqueio = c.capitalMesa - c.limiteMesa;
+
+      const rows = sorted.map(t => {
+        const saldoIni = saldo;
+        const colchaoIni = saldoIni - c.capitalMesa;
+        const emProt = saldoIni <= limiteProtecao || colchaoIni <= 0;
+        const fatorMao = emProt ? 0.5 : 1.0;
+
+        let escala = 1.0;
+        if (c.modoAjuste === 'dinamico') escala = Math.max(0.5, saldoIni / c.capitalMesa);
+        else if (c.modoAjuste === 'colchao') escala = colchaoIni > 0 ? Math.min(1.5, Math.max(0.5, colchaoIni / 800)) : 0.5;
+
+        const stopDia = prof.stopBase * escala * fatorMao;
+        const metaDia = c.metaDiariaBase * escala * fatorMao;
+
+        const liquido = Number(t.bruto) - Number(t.taxas);
+        const irEst = liquido > 0 ? calcPayoutIR(liquido).irValor : 0;
+        const saldoFim = saldoIni + liquido;
+
+        let status = 'STOP RESPEITADO';
+        if (liquido >= metaDia - 0.01) status = 'META BATIDA';
+        else if (liquido > 0) status = 'POSITIVO';
+        else if (Math.abs(liquido) > stopDia + 0.01) status = 'VIOLOU STOP!';
+
+        saldo = saldoFim;
+        return { ...t, saldoIni, liquido, irEst, saldoFim, status };
+      });
+
+      const saldoAtual = saldo;
+      const colchaoAtual = saldoAtual - c.capitalMesa;
+      const bloqueado = saldoAtual <= limiteBloqueio;
+      const emProtecao = !bloqueado && (saldoAtual <= limiteProtecao || colchaoAtual <= 0);
+      const fatorMaoHoje = bloqueado ? 0 : (emProtecao ? 0.5 : 1.0);
+
+      let escalaHoje = 1.0;
+      if (c.modoAjuste === 'dinamico') escalaHoje = Math.max(0.5, saldoAtual / c.capitalMesa);
+      else if (c.modoAjuste === 'colchao') escalaHoje = colchaoAtual > 0 ? Math.min(1.5, Math.max(0.5, colchaoAtual / 800)) : 0.5;
+
+      const stopHoje = prof.stopBase * escalaHoje * fatorMaoHoje;
+      const metaHoje = c.metaDiariaBase * escalaHoje * fatorMaoHoje;
+      const riscoEntradaHoje = c.maxTradesDia > 0 ? stopHoje / c.maxTradesDia : 0;
+      const folgaMesa = Math.max(0, c.limiteMesa - stopHoje);
+      const diasFolego = stopHoje > 0 ? Math.floor(c.limiteMesa / stopHoje) : 0;
+
+      const extratoColchao = calcPayoutIR(colchaoAtual);
+      const extratoMetaDia = calcPayoutIR(metaHoje);
+      const extratoMetaMes = calcPayoutIR(c.metaDiariaBase * c.diasUteisMes);
+
+      // Estatísticas do Diário
+      const resDiario = rows.reduce((acc, r) => acc + r.liquido, 0);
+      const wins = rows.filter(r => r.liquido > 0);
+      const losses = rows.filter(r => r.liquido < 0);
+      const winRate = rows.length ? (wins.length / rows.length) * 100 : null;
+      const sumWin = wins.reduce((a, r) => a + r.liquido, 0);
+      const sumLoss = Math.abs(losses.reduce((a, r) => a + r.liquido, 0));
+      const profitFactor = sumLoss > 0 ? (sumWin / sumLoss) : (sumWin > 0 ? Infinity : null);
+
+      return {
+        rows, saldoAtual, colchaoAtual, bloqueado, emProtecao,
+        stopHoje, metaHoje, riscoEntradaHoje, folgaMesa, diasFolego, prof,
+        extratoColchao, extratoMetaDia, extratoMetaMes,
+        resDiario, winRate, profitFactor
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDERIZAÇÃO GERAL
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      const m = computeMetrics();
+      const c = state.config;
+
+      // Sidebar & Mobile Header
+      document.getElementById('sideSaldo').textContent = brl(m.saldoAtual);
+      const sc = document.getElementById('sideColchao');
+      sc.textContent = (m.colchaoAtual >= 0 ? '+' : '') + brl(m.colchaoAtual);
+      sc.className = `font-bold tabular-nums ${m.colchaoAtual >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('sideLiquido').textContent = brl(m.extratoColchao.liquidoBolso);
+
+      const sp = document.getElementById('sidePerfil');
+      sp.textContent = m.prof.nome;
+      sp.className = `px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+        c.perfilAtivo === 'conservadora' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' :
+        c.perfilAtivo === 'moderada' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' :
+        'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+      }`;
+
+      document.getElementById('mobLiquido').textContent = brl(m.extratoColchao.liquidoBolso);
+      document.getElementById('mobColchao').textContent = `(Colchão ${brl(m.colchaoAtual)})`;
+
+      renderMesaTab(m);
+      renderPainelTab(m);
+      renderCharts(m);
+      document.getElementById('calcEntradasDia').value = Math.min(6, Math.max(1, c.maxTradesDia));
+      updateCalculators();
+      renderDiario(m);
+      renderConfigForm();
+      renderChecklist();
+
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // ABA MESA PROPRIETÁRIA
+    // -------------------------------------------------------------------------
+    function renderMesaTab(m) {
+      const c = state.config;
+      const ex = m.extratoColchao;
+      const mesaPct = (100 - c.payoutPct).toFixed(0);
+
+      // Cabeçalho
+      document.getElementById('mesaHeaderMargem').textContent = brl(c.capitalMesa);
+      document.getElementById('mesaHeaderLimite').textContent = brl(c.limiteMesa);
+      document.getElementById('mesaHeaderColchao').textContent = brl(m.colchaoAtual);
+      document.getElementById('mesaHeaderPayoutPct').textContent = `${c.payoutPct}%`;
+      document.getElementById('mesaHeaderIrPct').textContent = `${c.irPct}%`;
+
+      // Botões rápidos de IR
+      [20, 15, 6, 0].forEach(val => {
+        const b = document.getElementById(`ir-btn-${val}`);
+        if (b) {
+          b.className = Number(c.irPct) === val
+            ? 'ir-quick-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-[#0B1120] transition-all'
+            : 'ir-quick-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all';
+        }
+      });
+      document.getElementById('quickModoIR').value = c.modoIR;
+      document.getElementById('extratoEfetivoBadge').textContent = `${ex.pctEfetivo.toFixed(1).replace('.', ',')}% líquido efetivo`;
+
+      // Cascata do Extrato
+      const cascataEl = document.getElementById('extratoCascata');
+      if (c.modoIR === 'sobre_repasse') {
+        cascataEl.innerHTML = `
+          <div class="flex items-center justify-between bg-[#0B1120] border border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-slate-300">1. Lucro / Colchão Acumulado (100%)</span>
+            <span class="font-bold ${m.colchaoAtual >= 0 ? 'text-white' : 'text-rose-400'}">${brl(m.colchaoAtual)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0B1120] border border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-slate-400">2. Parte da Mesa Proprietária (${mesaPct}%)</span>
+            <span class="font-semibold text-slate-400">-${brl(ex.parteMesa)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0B1120] border border-sky-500/30 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-sky-300 font-medium">3. Repasse Bruto do Trader (${c.payoutPct}%)</span>
+            <span class="font-bold text-sky-400">${brl(ex.repasseBruto)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0B1120] border border-rose-500/25 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-rose-300">4. Desconto Imposto de Renda (${c.irPct}% — DARF/IRRF)</span>
+            <span class="font-semibold text-rose-400">-${brl(ex.irValor)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-emerald-500/15 border-2 border-emerald-500/50 rounded-xl px-4 py-3 text-sm sm:text-base">
+            <span class="text-emerald-300 font-extrabold">5. VALOR LÍQUIDO NO BOLSO</span>
+            <span class="font-extrabold text-emerald-400 text-lg sm:text-xl">${brl(ex.liquidoBolso)}</span>
+          </div>
+        `;
+      } else {
+        cascataEl.innerHTML = `
+          <div class="flex items-center justify-between bg-[#0B1120] border border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-slate-300">1. Lucro / Colchão Acumulado (100%)</span>
+            <span class="font-bold ${m.colchaoAtual >= 0 ? 'text-white' : 'text-rose-400'}">${brl(m.colchaoAtual)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0B1120] border border-rose-500/25 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-rose-300">2. Desconto IR sobre Lucro Total (${c.irPct}%)</span>
+            <span class="font-semibold text-rose-400">-${brl(ex.irValor)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0B1120] border border-sky-500/30 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-sky-300 font-medium">3. Base Pós-IR</span>
+            <span class="font-bold text-sky-400">${brl(ex.basePosIR)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0B1120] border border-slate-800 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+            <span class="text-slate-400">4. Parte da Mesa Proprietária (${mesaPct}%)</span>
+            <span class="font-semibold text-slate-400">-${brl(ex.parteMesa)}</span>
+          </div>
+          <div class="flex items-center justify-between bg-emerald-500/15 border-2 border-emerald-500/50 rounded-xl px-4 py-3 text-sm sm:text-base">
+            <span class="text-emerald-300 font-extrabold">5. VALOR LÍQUIDO NO BOLSO (${c.payoutPct}%)</span>
+            <span class="font-extrabold text-emerald-400 text-lg sm:text-xl">${brl(ex.liquidoBolso)}</span>
+          </div>
+        `;
+      }
+
+      // Projeção Diária e Mensal
+      const pm = m.extratoMetaMes;
+      const pd = calcPayoutIR(c.metaDiariaBase);
+      document.getElementById('projSubtitulo').textContent = `Base: ${c.diasUteisMes} dias úteis × ${brl(c.metaDiariaBase)}/dia`;
+      document.getElementById('projDiaBruto').textContent = brl(c.metaDiariaBase);
+      document.getElementById('projDiaLiquido').textContent = brl(pd.liquidoBolso);
+      document.getElementById('projMesBruto').textContent = brl(pm.bruto);
+      document.getElementById('projMesRepasseLbl').textContent = c.modoIR === 'sobre_repasse' ? `Repasse Bruto (${c.payoutPct}%):` : 'Base Pós-IR:';
+      document.getElementById('projMesRepasse').textContent = brl(pm.repasseBruto);
+      document.getElementById('projMesIrLbl').textContent = `Imposto de Renda (${c.irPct}%):`;
+      document.getElementById('projMesIr').textContent = `-${brl(pm.irValor)}`;
+      document.getElementById('projMesLiquido').textContent = brl(pm.liquidoBolso);
+
+      // Cards de Perfil
+      ['conservadora', 'moderada', 'arrojada'].forEach(p => {
+        const card = document.getElementById(`card-perfil-${p}`);
+        const btn = document.getElementById(`btn-perfil-${p}`);
+        const isActive = c.perfilAtivo === p;
+        const borderCol = p === 'conservadora' ? 'border-emerald-500' : p === 'moderada' ? 'border-amber-500' : 'border-rose-500';
+        const btnBg = p === 'conservadora' ? 'bg-emerald-500 text-[#0B1120]' : p === 'moderada' ? 'bg-amber-500 text-[#0B1120]' : 'bg-rose-500 text-white';
+
+        if (isActive) {
+          card.className = `bg-[#111827] border-2 ${borderCol} rounded-2xl p-5 flex flex-col justify-between gap-4 relative shadow-lg transition-all`;
+          btn.className = `w-full py-2.5 px-4 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 ${btnBg}`;
+          btn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Gestão Ativa no Portal';
+        } else {
+          card.className = 'bg-[#111827] border border-slate-800 hover:border-slate-600 rounded-2xl p-5 flex flex-col justify-between gap-4 relative transition-all';
+          btn.className = 'w-full py-2.5 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-[#1E293B] hover:bg-slate-700 text-slate-200 border border-slate-700';
+          btn.innerHTML = 'Ativar esta Gestão';
+        }
+      });
+
+      // Simulador
+      [1, 2, 3].forEach(d => {
+        const b = document.getElementById(`sim-btn-${d}`);
+        b.className = d === simDays
+          ? 'sim-day-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white'
+          : 'sim-day-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+
+      const col = m.colchaoAtual;
+      document.getElementById('simGrid').innerHTML = ['conservadora', 'moderada', 'arrojada'].map(key => {
+        const p = PROFILES[key];
+        const perda = p.stopBase * simDays;
+        const sobraColchao = col - perda;
+        const faltaLimite = Math.max(0, c.limiteMesa - perda);
+        const tocouMesa = sobraColchao < 0;
+        const psico = tocouMesa ? 'Alerta Emocional (Tocou na Margem)' : (sobraColchao < 300 ? 'Atenção Moderada' : 'Confortável / Seguro');
+
+        return `
+          <div class="bg-[#0B1120] border ${tocouMesa ? 'border-rose-500/40' : 'border-slate-800'} rounded-xl p-4 space-y-2 tabular-nums">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-white">${p.nome}</span>
+              <span class="text-xs font-bold text-rose-400">-${brl(perda)}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">Colchão Restante:</span>
+              <span class="font-bold ${tocouMesa ? 'text-rose-400' : 'text-emerald-400'}">${brl(sobraColchao)}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">Folga até Limite Mesa:</span>
+              <span class="font-bold text-sky-400">${brl(faltaLimite)}</span>
+            </div>
+            <p class="text-[11px] pt-1 font-medium ${tocouMesa ? 'text-rose-300' : 'text-emerald-300'}">${psico}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Trilha de Evolução do Colchão
+      const pctTrilha = Math.max(0, Math.min(100, (col / 8000) * 100));
+      document.getElementById('trilhaProgressoLbl').textContent = `${pctTrilha.toFixed(1).replace('.', ',')}% até R$ 8.000,00`;
+      document.getElementById('trilhaBar').style.width = `${pctTrilha}%`;
+
+      document.getElementById('trilhaGrid').innerHTML = TRILHA_MARCOS.map(marco => {
+        const atingido = col >= marco.valor;
+        const liqMarco = calcPayoutIR(marco.valor).liquidoBolso;
+        return `
+          <div class="rounded-xl p-3.5 border ${atingido ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-slate-800 bg-[#0B1120]/70'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold uppercase ${atingido ? 'text-emerald-400' : 'text-slate-400'}">${marco.label}</span>
+              ${atingido ? '<span class="text-[10px] font-bold text-emerald-400">✓</span>' : ''}
+            </div>
+            <p class="text-sm font-extrabold text-white">${brl(marco.valor)}</p>
+            <p class="text-[11px] text-sky-400 mt-1">Líq. pós-IR: <strong>${brl(liqMarco)}</strong></p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setQuickIR(val) {
+      state.config.irPct = val;
+      saveState();
+      renderAll();
+      showToast(`Alíquota de IR ajustada para ${val}%!`);
+    }
+
+    function onQuickIRModeChange() {
+      state.config.modoIR = document.getElementById('quickModoIR').value;
+      saveState();
+      renderAll();
+      showToast('Modo de cálculo do IR atualizado!');
+    }
+
+    function activateProfile(perfil) {
+      state.config.perfilAtivo = perfil;
+      saveState();
+      renderAll();
+      showToast(`Gestão ${PROFILES[perfil].nome} ativada!`);
+    }
+
+    function setSimDays(d) {
+      simDays = d;
+      renderMesaTab(computeMetrics());
+    }
+
+    // -------------------------------------------------------------------------
+    // PAINEL GERAL
+    // -------------------------------------------------------------------------
+    function renderPainelTab(m) {
+      const c = state.config;
+      document.getElementById('quickPerfil').value = c.perfilAtivo;
+      document.getElementById('quickModo').value = c.modoAjuste;
+
+      const banner = document.getElementById('statusBanner');
+      const iconWrap = document.getElementById('statusIconWrap');
+      const badge = document.getElementById('statusBadge');
+      const title = document.getElementById('statusTitle');
+      const sub = document.getElementById('statusSubtitle');
+
+      if (m.bloqueado) {
+        banner.className = 'rounded-2xl p-4 sm:p-5 border border-rose-500/40 bg-rose-500/10 flex flex-col md:flex-row md:items-center justify-between gap-4';
+        iconWrap.className = 'w-11 h-11 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
+        iconWrap.innerHTML = '<i data-lucide="octagon-alert" class="w-6 h-6"></i>';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500 text-white';
+        badge.textContent = '0% DA MÃO';
+        title.className = 'text-lg sm:text-xl font-extrabold text-rose-300 mt-0.5';
+        title.textContent = 'BLOQUEADO — LIMITE DA MESA';
+        sub.textContent = 'Limite máximo da mesa atingido.';
+      } else if (m.emProtecao) {
+        banner.className = 'rounded-2xl p-4 sm:p-5 border border-amber-500/40 bg-amber-500/10 flex flex-col md:flex-row md:items-center justify-between gap-4';
+        iconWrap.className = 'w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0';
+        iconWrap.innerHTML = '<i data-lucide="shield-alert" class="w-6 h-6"></i>';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-[#0B1120]';
+        badge.textContent = '50% DA MÃO';
+        title.className = 'text-lg sm:text-xl font-extrabold text-amber-300 mt-0.5';
+        title.textContent = 'MODO PROTEÇÃO (-50% MÃO)';
+        sub.textContent = 'Mão e stop reduzidos pela metade até recuperar o saldo.';
+      } else {
+        banner.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-500/35 bg-emerald-500/10 flex flex-col md:flex-row md:items-center justify-between gap-4';
+        iconWrap.className = 'w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0';
+        iconWrap.innerHTML = '<i data-lucide="check-circle-2" class="w-6 h-6"></i>';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500 text-[#0B1120]';
+        badge.textContent = '100% DA MÃO';
+        title.className = 'text-lg sm:text-xl font-extrabold text-emerald-300 mt-0.5';
+        title.textContent = 'OPERAÇÃO LIBERADA — ZONA SEGURA';
+        sub.textContent = 'Colchão ativo e capital protegido. Respeite o stop diário na plataforma.';
+      }
+
+      document.getElementById('kpiSaldo').textContent = brl(m.saldoAtual);
+      document.getElementById('kpiSaldoSub').textContent = `Margem ${brl(c.capitalMesa)} + Colchão ${brl(m.colchaoAtual)}`;
+      document.getElementById('kpiStop').textContent = brl(m.stopHoje);
+      document.getElementById('kpiStopSub').textContent = `${((m.stopHoje / c.capitalMesa) * 100).toFixed(1).replace('.', ',')}% da margem`;
+      document.getElementById('kpiMeta').textContent = brl(m.metaHoje);
+      document.getElementById('kpiMetaSub').textContent = `Líquido no bolso: ${brl(m.extratoMetaDia.liquidoBolso)}/dia`;
+      document.getElementById('kpiRiscoEntrada').textContent = brl(m.riscoEntradaHoje);
+      document.getElementById('kpiRiscoEntradaSub').textContent = `Stop Diário ÷ ${c.maxTradesDia} trades/dia`;
+      document.getElementById('kpiFolga').textContent = brl(m.folgaMesa);
+      document.getElementById('kpiFolego').textContent = `Fôlego: ${m.diasFolego} dias seguidos de loss`;
+      document.getElementById('kpiColchaoLiq').textContent = brl(m.extratoColchao.liquidoBolso);
+      document.getElementById('kpiColchaoLiqSub').textContent = `Repasse ${c.payoutPct}% + IR ${c.irPct}%`;
+
+      // Consolidados
+      const sr = document.getElementById('statResDiario');
+      sr.textContent = brl(m.resDiario);
+      sr.className = `text-lg font-extrabold mt-1 block ${m.resDiario >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('statWinRate').textContent = m.winRate !== null ? `${m.winRate.toFixed(1).replace('.', ',')}%` : '—';
+      document.getElementById('statPF').textContent = m.profitFactor === null ? '—' : (m.profitFactor === Infinity ? '∞' : m.profitFactor.toFixed(2).replace('.', ','));
+      document.getElementById('statProjMensal').textContent = brl(m.extratoMetaMes.liquidoBolso);
+    }
+
+    // -------------------------------------------------------------------------
+    // GRÁFICOS
+    // -------------------------------------------------------------------------
+    function renderCharts(m) {
+      const c = state.config;
+      const labelsCap = ['Início', 'Colchão 10d', ...m.rows.map(r => dateBR(r.data))];
+      const dataCap = [c.capitalMesa, c.capitalMesa + c.colchaoInicial, ...m.rows.map(r => r.saldoFim)];
+      const baseLine = labelsCap.map(() => c.capitalMesa);
+
+      const opts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: '#111827', borderColor: '#334155', borderWidth: 1, callbacks: { label: ctx => brl(ctx.parsed.y) } }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(51,65,85,0.2)' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+          y: { grid: { color: 'rgba(51,65,85,0.2)' }, ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => 'R$ ' + v.toLocaleString('pt-BR') } }
+        }
+      };
+
+      const ctx1 = document.getElementById('chartCapital').getContext('2d');
+      if (chartCapital) chartCapital.destroy();
+      chartCapital = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: labelsCap,
+          datasets: [
+            { data: dataCap, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.14)', borderWidth: 2.5, fill: true, tension: 0.3, pointRadius: 4 },
+            { data: baseLine, borderColor: '#64748B', borderDash: [6, 6], borderWidth: 1.5, pointRadius: 0, fill: false }
+          ]
+        },
+        options: opts
+      });
+
+      const labelsDia = m.rows.length ? m.rows.map(r => dateBR(r.data)) : ['Colchão (10d)'];
+      const dataDia = m.rows.length ? m.rows.map(r => r.liquido) : [c.colchaoInicial];
+
+      const ctx2 = document.getElementById('chartDiario').getContext('2d');
+      if (chartDiario) chartDiario.destroy();
+      chartDiario = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: labelsDia,
+          datasets: [{ data: dataDia, backgroundColor: dataDia.map(v => v >= 0 ? 'rgba(16,185,129,0.85)' : 'rgba(239,68,68,0.85)'), borderRadius: 6 }]
+        },
+        options: opts
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // CALCULADORA WIN & WDO
+    // -------------------------------------------------------------------------
+    function setWinStop(pts) { document.getElementById('winStopPts').value = pts; updateCalculators(); }
+    function setWdoStop(pts) { document.getElementById('wdoStopPts').value = pts; updateCalculators(); }
+
+    function onCalcEntradasChange() {
+      state.config.maxTradesDia = parseInt(document.getElementById('calcEntradasDia').value, 10) || 4;
+      saveState();
+      renderAll();
+    }
+
+    function updateCalculators() {
+      const m = computeMetrics();
+      const modo = document.getElementById('calcModoRisco').value;
+      document.getElementById('calcAutoWrap').classList.toggle('hidden', modo === 'custom');
+      document.getElementById('calcCustomWrap').classList.toggle('hidden', modo !== 'custom');
+
+      const riscoEntrada = modo === 'custom'
+        ? Math.max(10, parseFloat(document.getElementById('calcRiscoCustom').value) || 100)
+        : m.riscoEntradaHoje;
+
+      document.getElementById('calcRiscoDisplay').textContent = brl(riscoEntrada);
+
+      // WIN
+      const winPts = Math.max(5, parseFloat(document.getElementById('winStopPts').value) || 100);
+      const winTaxa = Math.max(0, parseFloat(document.getElementById('winTaxa').value) || 0);
+      const winCts = Math.floor(riscoEntrada / (winPts * 0.20 + winTaxa));
+      const winRR = winCts * winPts * 0.20;
+      const winTx = winCts * winTaxa;
+
+      document.getElementById('winContratos').textContent = winCts;
+      document.getElementById('winContratos').className = `text-4xl font-extrabold tabular-nums ${winCts > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('winRiscoReal').textContent = brl(winRR);
+      document.getElementById('winTaxasTotal').textContent = brl(winTx);
+      document.getElementById('winRiscoTotal').textContent = brl(winRR + winTx);
+      document.getElementById('winAlerta').classList.toggle('hidden', winCts > 0);
+
+      document.getElementById('winAlvos').innerHTML = [1, 1.5, 2, 3].map(mult => {
+        const pts = Math.round(winPts * mult);
+        const bruto = winCts * pts * 0.20;
+        const liq = calcPayoutIR(bruto).liquidoBolso;
+        return `
+          <div class="rounded-xl p-2.5 border ${mult === 2 ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-slate-800 bg-[#0B1120]'} text-center">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Alvo ${mult}:1 (${pts}p)</span>
+            <span class="text-xs font-bold text-white block mt-0.5">${brl(bruto)}</span>
+            <span class="text-[11px] font-bold text-emerald-400 block">Líq: ${brl(liq)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // WDO
+      const wdoPts = Math.max(0.5, parseFloat(document.getElementById('wdoStopPts').value) || 5);
+      const wdoTaxa = Math.max(0, parseFloat(document.getElementById('wdoTaxa').value) || 0);
+      const wdoCts = Math.floor(riscoEntrada / (wdoPts * 10.00 + wdoTaxa));
+      const wdoRR = wdoCts * wdoPts * 10.00;
+      const wdoTx = wdoCts * wdoTaxa;
+
+      document.getElementById('wdoContratos').textContent = wdoCts;
+      document.getElementById('wdoContratos').className = `text-4xl font-extrabold tabular-nums ${wdoCts > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('wdoRiscoReal').textContent = brl(wdoRR);
+      document.getElementById('wdoTaxasTotal').textContent = brl(wdoTx);
+      document.getElementById('wdoRiscoTotal').textContent = brl(wdoRR + wdoTx);
+      document.getElementById('wdoAlerta').classList.toggle('hidden', wdoCts > 0);
+
+      document.getElementById('wdoAlvos').innerHTML = [1, 1.5, 2, 3].map(mult => {
+        const pts = (wdoPts * mult).toFixed(1).replace('.0', '');
+        const bruto = wdoCts * (wdoPts * mult) * 10.00;
+        const liq = calcPayoutIR(bruto).liquidoBolso;
+        return `
+          <div class="rounded-xl p-2.5 border ${mult === 2 ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-slate-800 bg-[#0B1120]'} text-center">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Alvo ${mult}:1 (${pts}p)</span>
+            <span class="text-xs font-bold text-white block mt-0.5">${brl(bruto)}</span>
+            <span class="text-[11px] font-bold text-emerald-400 block">Líq: ${brl(liq)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Tabelas Rápidas
+      document.getElementById('refWinBody').innerHTML = [50, 100, 150, 200, 250].map(pts => {
+        const cts = Math.floor(riscoEntrada / (pts * 0.20 + winTaxa));
+        const rr = cts * pts * 0.20;
+        const alvo2Liq = calcPayoutIR(rr * 2).liquidoBolso;
+        return `
+          <tr class="hover:bg-[#1E293B]/40">
+            <td class="py-2.5 px-4 font-semibold text-slate-200">${pts} pts</td>
+            <td class="py-2.5 px-4 text-center font-bold ${cts > 0 ? 'text-emerald-400' : 'text-rose-400'}">${cts}</td>
+            <td class="py-2.5 px-4 text-right text-slate-300">${brl(rr)}</td>
+            <td class="py-2.5 px-4 text-right text-emerald-400 font-semibold">${brl(alvo2Liq)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('refWdoBody').innerHTML = [3, 5, 7, 10].map(pts => {
+        const cts = Math.floor(riscoEntrada / (pts * 10.00 + wdoTaxa));
+        const rr = cts * pts * 10.00;
+        const alvo2Liq = calcPayoutIR(rr * 2).liquidoBolso;
+        return `
+          <tr class="hover:bg-[#1E293B]/40">
+            <td class="py-2.5 px-4 font-semibold text-slate-200">${pts} pts</td>
+            <td class="py-2.5 px-4 text-center font-bold ${cts > 0 ? 'text-emerald-400' : 'text-rose-400'}">${cts}</td>
+            <td class="py-2.5 px-4 text-right text-slate-300">${brl(rr)}</td>
+            <td class="py-2.5 px-4 text-right text-emerald-400 font-semibold">${brl(alvo2Liq)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // DIÁRIO DE TRADES
+    // -------------------------------------------------------------------------
+    function renderDiario(m) {
+      const c = state.config;
+      document.getElementById('diarioCount').textContent = `${m.rows.length} ${m.rows.length === 1 ? 'lançamento' : 'lançamentos'}`;
+
+      const irIni = calcPayoutIR(c.colchaoInicial).irValor;
+      const initialRow = `
+        <tr class="bg-emerald-500/5 border-b border-slate-800">
+          <td class="py-3 px-3 font-semibold text-emerald-300">10 Dias Ini.</td>
+          <td class="py-3 px-3 text-slate-300">Base</td>
+          <td class="py-3 px-3 text-right text-slate-400">${brl(c.capitalMesa)}</td>
+          <td class="py-3 px-3 text-right font-bold text-emerald-400">+${brl(c.colchaoInicial)}</td>
+          <td class="py-3 px-3 text-right text-amber-400">${brl(irIni)}</td>
+          <td class="py-3 px-3 text-right font-bold text-white">${brl(c.capitalMesa + c.colchaoInicial)}</td>
+          <td class="py-3 px-3 text-center text-xs text-slate-400">—</td>
+          <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">COLCHÃO INICIAL</span></td>
+          <td class="py-3 px-3 text-slate-400 text-xs">Lucro acumulado em 10 dias</td>
+          <td class="py-3 px-3 text-center text-slate-600">—</td>
+        </tr>
+      `;
+
+      const rowsHtml = m.rows.map(r => {
+        let badge = 'bg-amber-500/20 text-amber-300';
+        if (r.status === 'META BATIDA') badge = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        else if (r.status === 'POSITIVO') badge = 'bg-sky-500/20 text-sky-300 border border-sky-500/30';
+        else if (r.status === 'VIOLOU STOP!') badge = 'bg-rose-500/25 text-rose-300 border border-rose-500/40 font-bold';
+
+        return `
+          <tr class="hover:bg-[#1E293B]/40">
+            <td class="py-3 px-3 whitespace-nowrap text-slate-200">${dateBR(r.data)}</td>
+            <td class="py-3 px-3 font-semibold text-sky-300">${r.ativo}</td>
+            <td class="py-3 px-3 text-right text-slate-400">${brl(r.saldoIni)}</td>
+            <td class="py-3 px-3 text-right font-bold ${r.liquido >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${brl(r.liquido)}</td>
+            <td class="py-3 px-3 text-right text-amber-400">${brl(r.irEst)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-white">${brl(r.saldoFim)}</td>
+            <td class="py-3 px-3 text-center text-xs text-slate-300">${r.emocional}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${r.status}</span></td>
+            <td class="py-3 px-3 text-slate-400 max-w-[140px] truncate" title="${(r.obs || '').replace(/"/g, '&quot;')}">${r.obs || '-'}</td>
+            <td class="py-3 px-3 text-center">
+              <button onclick="deleteTrade(${r.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10" title="Excluir">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('diarioTableBody').innerHTML = initialRow + rowsHtml;
+    }
+
+    function addTradeDay(e) {
+      e.preventDefault();
+      const data = document.getElementById('inData').value;
+      const ativo = document.getElementById('inAtivo').value;
+      const bruto = parseFloat(document.getElementById('inBruto').value);
+      const taxas = parseFloat(document.getElementById('inTaxas').value) || 0;
+      const trades = parseInt(document.getElementById('inTrades').value, 10) || 1;
+      const emocional = document.getElementById('inEmocional').value;
+      const obs = document.getElementById('inObs').value.trim();
+
+      if (!data || isNaN(bruto)) return;
+      state.trades.push({ id: Date.now(), data, ativo, bruto, taxas, trades, emocional, obs });
+      saveState();
+      renderAll();
+      document.getElementById('inBruto').value = '';
+      document.getElementById('inObs').value = '';
+      showToast('Pregão registrado no diário!');
+    }
+
+    function deleteTrade(id) {
+      state.trades = state.trades.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast('Lançamento removido.');
+    }
+
+    function exportCSV() {
+      const m = computeMetrics();
+      const headers = ['Data', 'Ativo', 'Saldo Inicial', 'Liquido', 'IR Estimado', 'Saldo Final', 'Emocional', 'Status', 'Obs'];
+      const lines = [
+        headers.join(';'),
+        ...m.rows.map(r => [
+          dateBR(r.data), r.ativo,
+          r.saldoIni.toFixed(2).replace('.', ','),
+          r.liquido.toFixed(2).replace('.', ','),
+          r.irEst.toFixed(2).replace('.', ','),
+          r.saldoFim.toFixed(2).replace('.', ','),
+          r.emocional, r.status, `"${(r.obs || '').replace(/"/g, '""')}"`
+        ].join(';'))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'riskpro_desk_diario.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado!');
+    }
+
+    // -------------------------------------------------------------------------
+    // CONFIGURAÇÕES & CHECKLIST
+    // -------------------------------------------------------------------------
+    function renderConfigForm() {
+      const c = state.config;
+      document.getElementById('cfgMargem').value = c.capitalMesa;
+      document.getElementById('cfgLimite').value = c.limiteMesa;
+      document.getElementById('cfgColchaoIni').value = c.colchaoInicial;
+      document.getElementById('cfgMeta').value = c.metaDiariaBase;
+      document.getElementById('cfgPayout').value = c.payoutPct;
+      document.getElementById('cfgIrPct').value = c.irPct;
+      document.getElementById('cfgModoIR').value = c.modoIR;
+      document.getElementById('cfgMaxTrades').value = c.maxTradesDia;
+      document.getElementById('cfgGatilho').value = c.gatilhoProtecaoPct;
+      document.getElementById('cfgDiasUteis').value = c.diasUteisMes;
+    }
+
+    function saveConfig(e) {
+      e.preventDefault();
+      state.config.capitalMesa = parseFloat(document.getElementById('cfgMargem').value) || 10000;
+      state.config.limiteMesa = parseFloat(document.getElementById('cfgLimite').value) || 4000;
+      state.config.colchaoInicial = parseFloat(document.getElementById('cfgColchaoIni').value) || 0;
+      state.config.metaDiariaBase = parseFloat(document.getElementById('cfgMeta').value) || 400;
+      state.config.payoutPct = parseFloat(document.getElementById('cfgPayout').value) || 95;
+      state.config.irPct = parseFloat(document.getElementById('cfgIrPct').value);
+      if (isNaN(state.config.irPct)) state.config.irPct = 20;
+      state.config.modoIR = document.getElementById('cfgModoIR').value;
+      state.config.maxTradesDia = parseInt(document.getElementById('cfgMaxTrades').value, 10) || 4;
+      state.config.gatilhoProtecaoPct = parseFloat(document.getElementById('cfgGatilho').value) || 10;
+      state.config.diasUteisMes = parseInt(document.getElementById('cfgDiasUteis').value, 10) || 20;
+      saveState();
+      renderAll();
+      showToast('Configurações salvas!');
+    }
+
+    function renderChecklist() {
+      const done = state.checklist.filter(Boolean).length;
+      document.getElementById('checkProgressTxt').textContent = `${done}/${CHECKLIST_ITEMS.length}`;
+      document.getElementById('checkProgressBar').style.width = `${(done / CHECKLIST_ITEMS.length) * 100}%`;
+
+      document.getElementById('checklistWrap').innerHTML = CHECKLIST_ITEMS.map((text, idx) => {
+        const checked = state.checklist[idx];
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-slate-800 bg-[#0B1120]'} cursor-pointer transition-all">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck(${idx})" class="mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0" />
+            <span class="text-xs leading-relaxed ${checked ? 'text-emerald-200 line-through opacity-80' : 'text-slate-300'}">${text}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(idx) {
+      state.checklist[idx] = !state.checklist[idx];
+      saveState();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      state.checklist = CHECKLIST_ITEMS.map(() => false);
+      saveState();
+      renderChecklist();
+      showToast('Checklist reiniciado.');
+    }
+
+    // -------------------------------------------------------------------------
+    // NAVEGAÇÃO & MODAIS
+    // -------------------------------------------------------------------------
+    function switchTab(tab) {
+      ['mesa', 'calculadora', 'painel', 'diario', 'config'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-desk-${t}`).className = t === tab
+          ? 'nav-desk-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition-all'
+          : 'nav-desk-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#1E293B] transition-all';
+        document.getElementById(`nav-mob-${t}`).className = t === tab
+          ? 'nav-mob-btn px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-emerald-500 text-[#0B1120] transition-all'
+          : 'nav-mob-btn px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 bg-[#1E293B]/60 transition-all';
+      });
+      if (tab === 'painel') renderCharts(computeMetrics());
+    }
+
+    function onQuickControlChange() {
+      state.config.perfilAtivo = document.getElementById('quickPerfil').value;
+      state.config.modoAjuste = document.getElementById('quickModo').value;
+      saveState();
+      renderAll();
+      showToast('Parâmetros atualizados!');
+    }
+
+    function openModal(title, desc, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('modalConfirmBtn').onclick = () => { onConfirm(); closeModal(); };
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function openClearTradesModal() {
+      openModal('Limpar Lançamentos?', 'Remove os dias lançados no diário, mantendo seu colchão inicial de R$ 800,00.', () => {
+        state.trades = []; saveState(); renderAll(); showToast('Lançamentos limpos!');
+      });
+    }
+
+    function openResetModal() {
+      openModal('Resetar Portal?', 'Restaura Margem R$ 10.000, Limite R$ 4.000, Colchão R$ 800, Repasse 95% e IR 20%.', () => {
+        state = { config: { ...DEFAULT_CONFIG }, trades: [], checklist: CHECKLIST_ITEMS.map(() => false) };
+        saveState(); renderAll(); showToast('Portal restaurado!');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('inData').value = new Date().toISOString().split('T')[0];
+      switchTab('mesa');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
